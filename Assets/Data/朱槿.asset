@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e271acb59e860a438c03fad1f7c7d48, type: 3}
+  m_Name: "\u6731\u69FF"
+  m_EditorClassIdentifier: Assembly-CSharp::Plant
+  plantName: "\u6731\u69FF"
+  category: "\u82B1 "
+  description: "\u4E5F\u88AB\u7A31\u70BA: \u6276\u6851, \u6851\u69FF, \u5927\u7D05\u82B1,
+    \u4E8C\u7D05\u82B1, \u4E2D\u570B\u8594\u8587, \u8D64\u69FF, \u5B8B\u69FF, \u82B1\u4E0A\u82B1,
+    \u5047\u7261\u4E39, \u4E2D\u570B\u73AB\u7470, \u71C8\u4ED4\u82B1 \u6731\u69FF\u81EA\u53E4\u81F3\u4ECA\u90FD\u662F\u975E\u5E38\u53D7\u6B61\u8FCE\u7684\u89C0\u8CDE\u690D\u7269\u3002\u5176\u5B78\u540D\u4E2D\u7684
+    rosa-sinensis\uFF0C\u662F\u300C\u4E2D\u570B\u73AB\u7470\u300D\u4E4B\u610F\u3002\u5728\u5341\u4E03\u4E16\u7D00\u822A\u6D77\u6642\u4EE3\uFF0C\u6B50\u6D32\u4EBA\u521D\u6B21\u898B\u5230\u9019\u7A2E\u524D\u6240\u672A\u898B\u7684\u690D\u7269\uFF0C\u9042\u4F9D\u5176\u9177\u4F3C\u73AB\u7470\u7684\u5916\u89C0\u4E88\u4EE5\u547D\u540D\u3002sinensis
+    \u5728\u62C9\u4E01\u6587\u662F\u300C\u79E6\uFF08\u4E2D\u570B\uFF09\u300D\u4E4B\u610F\u3002 "
+  plantImage: {fileID: -4076228788735291063, guid: 9c2ecf93659559740b61f7ed4391268e, type: 3}
+  scientificName: 
+  habitat: 

@@ -13,6 +13,10 @@ public class CollectionListView : MonoBehaviour
     [SerializeField] private DrawCard drawCard;
     [SerializeField] private Button itemButtonPrefab;
     [SerializeField] private TextMeshProUGUI emptyText;
+    [SerializeField] private GameObject listRoot;
+    [SerializeField] private Button toggleListButton;
+    [SerializeField] private Button resetListButton;
+    [SerializeField] private bool hideListOnStart;
 
     [Header("Generated Item Style")]
     [SerializeField] private TMP_FontAsset fontAsset;
@@ -21,6 +25,7 @@ public class CollectionListView : MonoBehaviour
 
     private readonly List<GameObject> spawnedItems = new List<GameObject>();
     private PlantCollection plantCollection;
+    private bool isListVisible = true;
 
     private void Awake()
     {
@@ -31,7 +36,12 @@ public class CollectionListView : MonoBehaviour
 
         if (drawCard == null)
         {
-            drawCard = FindFirstObjectByType<DrawCard>();
+            drawCard = FindAnyObjectByType<DrawCard>();
+        }
+
+        if (listRoot == null)
+        {
+            listRoot = gameObject;
         }
     }
 
@@ -45,7 +55,18 @@ public class CollectionListView : MonoBehaviour
             return;
         }
 
+        if (toggleListButton != null)
+        {
+            toggleListButton.onClick.AddListener(ToggleList);
+        }
+
+        if (resetListButton != null)
+        {
+            resetListButton.onClick.AddListener(ResetCollectionList);
+        }
+
         plantCollection.CollectionChanged += Refresh;
+        SetListVisible(!hideListOnStart);
         Refresh();
     }
 
@@ -55,6 +76,46 @@ public class CollectionListView : MonoBehaviour
         {
             plantCollection.CollectionChanged -= Refresh;
         }
+
+        if (toggleListButton != null)
+        {
+            toggleListButton.onClick.RemoveListener(ToggleList);
+        }
+
+        if (resetListButton != null)
+        {
+            resetListButton.onClick.RemoveListener(ResetCollectionList);
+        }
+    }
+
+    public void ToggleList()
+    {
+        SetListVisible(!isListVisible);
+    }
+
+    public void ShowList()
+    {
+        SetListVisible(true);
+    }
+
+    public void HideList()
+    {
+        SetListVisible(false);
+    }
+
+    public void ResetCollectionList()
+    {
+        if (plantCollection == null)
+            plantCollection = PlantCollection.Instance;
+
+        if (plantCollection == null)
+        {
+            Debug.LogWarning("CollectionListView cannot reset list because PlantCollection is missing.");
+            return;
+        }
+
+        plantCollection.ClearCollection();
+        Refresh();
     }
 
     public void Refresh()
@@ -176,5 +237,20 @@ public class CollectionListView : MonoBehaviour
         }
 
         spawnedItems.Clear();
+    }
+
+    private void SetListVisible(bool visible)
+    {
+        isListVisible = visible;
+
+        if (listRoot != null)
+        {
+            listRoot.SetActive(visible);
+        }
+
+        if (visible)
+        {
+            Refresh();
+        }
     }
 }

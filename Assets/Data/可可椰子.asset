@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e271acb59e860a438c03fad1f7c7d48, type: 3}
+  m_Name: "\u53EF\u53EF\u6930\u5B50"
+  m_EditorClassIdentifier: Assembly-CSharp::Plant
+  plantName: "\u53EF\u53EF\u6930\u5B50"
+  category: "\u6C34\u679C"
+  description: "\u4E5F\u88AB\u7A31\u70BA: \u8D8A\u738B\u982D, \u53E4\u53E4\u6930\u5B50,
+    \u5929\u5802\u4E4B\u6A39 \u53EF\u53EF\u6930\u5B50\u5167\u7684\u6C41\u6DB2\u8207\u679C\u8089\u53EF\u98DF\u7528\u4E14\u52A0\u5DE5\u5F8C\u53EF\u70BA\u6930\u4E7E\u3001\u767C\u9175\u91C0\u9152\uFF0C\u6930\u6BBC\u5247\u53EF\u88FD\u6210\u5668\u76BF\u3001\u5DE5\u85DD\u54C1\u7B49\u751F\u6D3B\u7528\u54C1\u7B49\uFF0C\u7D93\u6FDF\u50F9\u503C\u6975\u9AD8\uFF1B\u4E5F\u53EF\u7A2E\u690D\u70BA\u884C\u9053\u6A39\u8D77\u7DA0\u5316\u7F8E\u89C0\u4E4B\u7528\u3002 "
+  plantImage: {fileID: 3910566470281304697, guid: 377a0f35f977ebd48a1362379ec42b7a, type: 3}
+  scientificName: 
+  habitat: 

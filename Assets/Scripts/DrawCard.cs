@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Serialization;
 using TMPro;
+using System;
 
 /// <summary>
 /// 抽卡系統控制器
@@ -11,6 +12,7 @@ public class DrawCard : MonoBehaviour
 {
     [Header("UI References")]
     [SerializeField] private Button drawButton;
+    [SerializeField] private GameObject cardViewRoot;
     [SerializeField] private GameObject cardRoot;
     [FormerlySerializedAs("cardImage")]
     [SerializeField] private Image cardBackgroundImage;
@@ -23,14 +25,29 @@ public class DrawCard : MonoBehaviour
     [SerializeField] private Button collectButton;
     [SerializeField] private TextMeshProUGUI collectButtonText;
     [SerializeField] private TextMeshProUGUI collectionCountText;
+    [SerializeField] private Button homeButton;
+    [SerializeField] private Button resetTodayFirstCardButton;
+
+    [Header("Home View References")]
+    [SerializeField] private GameObject homeViewRoot;
+    [SerializeField] private Image homePlantImage;
+    [SerializeField] private TextMeshProUGUI homePlantNameText;
+    [SerializeField] private TextMeshProUGUI homeCategoryText;
+    [SerializeField] private TextMeshProUGUI homeDescriptionText;
+    [SerializeField] private TextMeshProUGUI homeScientificNameText;
+    [SerializeField] private TextMeshProUGUI homeHabitatText;
 
     [Header("Startup")]
     [SerializeField] private bool drawCardOnStart;
+
+    private const string TodayFirstCardDateKey = "TodayFirstCardDate";
+    private const string TodayFirstCardPlantNameKey = "TodayFirstCardPlantName";
 
     private Plant currentPlant;
     private PlantDatabase plantDatabase;
     private PlantCollection plantCollection;
     private Sprite initialCardBackgroundSprite;
+    private bool hasDrawnCardThisSession;
 
     private void Start()
     {
@@ -66,6 +83,16 @@ public class DrawCard : MonoBehaviour
             collectButton.onClick.AddListener(ToggleCollection);
         }
 
+        if (homeButton != null)
+        {
+            homeButton.onClick.AddListener(ShowTodayFirstCard);
+        }
+
+        if (resetTodayFirstCardButton != null)
+        {
+            resetTodayFirstCardButton.onClick.AddListener(ResetTodayFirstCard);
+        }
+
         if (drawCardOnStart)
         {
             DrawNewCard();
@@ -77,12 +104,53 @@ public class DrawCard : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (drawButton != null)
+            drawButton.onClick.RemoveListener(DrawNewCard);
+
+        if (collectButton != null)
+            collectButton.onClick.RemoveListener(ToggleCollection);
+
+        if (homeButton != null)
+            homeButton.onClick.RemoveListener(ShowTodayFirstCard);
+
+        if (resetTodayFirstCardButton != null)
+            resetTodayFirstCardButton.onClick.RemoveListener(ResetTodayFirstCard);
+    }
+
     /// <summary>
     /// 抽取新卡片
     /// </summary>
     public void DrawNewCard()
     {
-        ShowPlant(plantDatabase.GetRandomPlant());
+        Plant drawnPlant = plantDatabase.GetRandomPlant();
+        RememberSessionFirstCard(drawnPlant);
+        ShowPlant(drawnPlant);
+    }
+
+    public void ShowTodayFirstCard()
+    {
+        Plant todayFirstPlant = GetTodayFirstCard();
+        if (todayFirstPlant == null)
+            return;
+
+        ShowHomePlantInfo(todayFirstPlant);
+    }
+
+    public void ResetTodayFirstCard()
+    {
+        hasDrawnCardThisSession = false;
+        PlayerPrefs.DeleteKey(TodayFirstCardDateKey);
+        PlayerPrefs.DeleteKey(TodayFirstCardPlantNameKey);
+        PlayerPrefs.Save();
+        ClearHomePlantInfo();
+    }
+
+    public void ResetTodayFirstCardAndDraw()
+    {
+        ResetTodayFirstCard();
+        DrawNewCard();
     }
 
     /// <summary>
@@ -214,6 +282,11 @@ public class DrawCard : MonoBehaviour
 
     private void SetCardActive(bool isActive)
     {
+        if (cardViewRoot != null)
+        {
+            cardViewRoot.SetActive(isActive);
+        }
+
         if (cardRoot != null)
         {
             cardRoot.SetActive(isActive);
@@ -253,5 +326,116 @@ public class DrawCard : MonoBehaviour
 
         if (collectButtonText != null)
             collectButtonText.text = "加入蒐藏 ☆";
+    }
+
+    private void RememberTodayFirstCard(Plant plant)
+    {
+        if (HasTodayFirstCard())
+            return;
+
+        SaveTodayFirstCard(plant);
+    }
+
+    private void RememberSessionFirstCard(Plant plant)
+    {
+        if (hasDrawnCardThisSession)
+            return;
+
+        hasDrawnCardThisSession = true;
+        SaveTodayFirstCard(plant);
+    }
+
+    private void ShowHomePlantInfo(Plant plant)
+    {
+        Plant resolvedPlant = ResolvePlantFromDatabase(plant);
+        if (resolvedPlant == null)
+            return;
+
+        if (homeViewRoot != null)
+        {
+            homeViewRoot.SetActive(true);
+        }
+
+        if (homePlantNameText != null)
+            homePlantNameText.text = resolvedPlant.PlantName;
+
+        if (homeCategoryText != null)
+            homeCategoryText.text = resolvedPlant.Category;
+
+        if (homeDescriptionText != null)
+            homeDescriptionText.text = resolvedPlant.Description;
+
+        if (homeScientificNameText != null)
+            homeScientificNameText.text = resolvedPlant.ScientificName;
+
+        if (homeHabitatText != null)
+            homeHabitatText.text = resolvedPlant.Habitat;
+
+        if (homePlantImage != null)
+        {
+            homePlantImage.sprite = resolvedPlant.PlantImage;
+            homePlantImage.enabled = resolvedPlant.PlantImage != null;
+        }
+    }
+
+    private void ClearHomePlantInfo()
+    {
+        if (homePlantNameText != null)
+            homePlantNameText.text = string.Empty;
+
+        if (homeCategoryText != null)
+            homeCategoryText.text = string.Empty;
+
+        if (homeDescriptionText != null)
+            homeDescriptionText.text = string.Empty;
+
+        if (homeScientificNameText != null)
+            homeScientificNameText.text = string.Empty;
+
+        if (homeHabitatText != null)
+            homeHabitatText.text = string.Empty;
+
+        if (homePlantImage != null)
+        {
+            homePlantImage.sprite = null;
+            homePlantImage.enabled = false;
+        }
+    }
+
+    private void SaveTodayFirstCard(Plant plant)
+    {
+        if (plant == null)
+            return;
+
+        PlayerPrefs.SetString(TodayFirstCardDateKey, DateTime.Now.ToString("yyyy-MM-dd"));
+        PlayerPrefs.SetString(TodayFirstCardPlantNameKey, plant.PlantName);
+        PlayerPrefs.Save();
+    }
+
+    private Plant GetTodayFirstCard()
+    {
+        if (!HasTodayFirstCard())
+            return null;
+
+        string plantName = PlayerPrefs.GetString(TodayFirstCardPlantNameKey, string.Empty);
+        if (string.IsNullOrEmpty(plantName))
+            return null;
+
+        Plant plant = plantDatabase.GetPlantByName(plantName);
+        if (plant == null)
+        {
+            PlayerPrefs.DeleteKey(TodayFirstCardDateKey);
+            PlayerPrefs.DeleteKey(TodayFirstCardPlantNameKey);
+            PlayerPrefs.Save();
+        }
+
+        return plant;
+    }
+
+    private bool HasTodayFirstCard()
+    {
+        string savedDate = PlayerPrefs.GetString(TodayFirstCardDateKey, string.Empty);
+        string today = DateTime.Now.ToString("yyyy-MM-dd");
+        return savedDate == today && PlayerPrefs.HasKey(TodayFirstCardPlantNameKey);
     }
 }
